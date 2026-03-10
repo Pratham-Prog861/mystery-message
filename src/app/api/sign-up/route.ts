@@ -1,12 +1,12 @@
-import dbConnect from '@/lib/dbConnect';
-import UserModel from '@/model/User';
-import bcrypt from 'bcryptjs';
-import { sendVerificationEmail } from '@/helpers/sendVerificationEmail';
+import dbConnect from "@/lib/dbConnect";
+import UserModel from "@/model/User";
+import bcrypt from "bcryptjs";
+import { sendVerificationEmail } from "@/helpers/sendVerificationEmail";
 
 export async function POST(request: Request) {
-  await dbConnect();
-
   try {
+    await dbConnect();
+
     const { username, email, password } = await request.json();
 
     const existingVerifiedUserByUsername = await UserModel.findOne({
@@ -18,9 +18,9 @@ export async function POST(request: Request) {
       return Response.json(
         {
           success: false,
-          message: 'Username is already taken',
+          message: "Username is already taken",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -32,9 +32,9 @@ export async function POST(request: Request) {
         return Response.json(
           {
             success: false,
-            message: 'User already exists with this email',
+            message: "User already exists with this email",
           },
-          { status: 400 }
+          { status: 400 },
         );
       } else {
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     const emailResponse = await sendVerificationEmail(
       email,
       username,
-      verifyCode
+      verifyCode,
     );
     if (!emailResponse.success) {
       return Response.json(
@@ -74,25 +74,25 @@ export async function POST(request: Request) {
           success: false,
           message: emailResponse.message,
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
     return Response.json(
       {
         success: true,
-        message: 'User registered successfully. Please verify your account.',
+        message: "User registered successfully. Please verify your account.",
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
-    console.error('Error registering user:', error);
+    console.error("Error registering user:", error);
     return Response.json(
       {
         success: false,
-        message: 'Error registering user',
+        message: "Error registering user",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

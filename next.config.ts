@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: [
+    "mongoose",
+    "bcrypt",
+    "bcryptjs",
+    "@react-email/components",
+    "react-email",
+    "resend",
+  ],
 };
 
 export default nextConfig;

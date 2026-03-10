@@ -1,19 +1,25 @@
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '../auth/[...nextauth]/options';
-import dbConnect from '@/lib/dbConnect';
-import UserModel from '@/model/User';
-import { User } from 'next-auth';
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "../auth/[...nextauth]/options";
+import dbConnect from "@/lib/dbConnect";
+import UserModel from "@/model/User";
+import { User } from "next-auth";
 
 export async function POST(request: Request) {
-  // Connect to the database
-  await dbConnect();
+  try {
+    await dbConnect();
+  } catch {
+    return Response.json(
+      { success: false, message: "Database connection failed" },
+      { status: 500 },
+    );
+  }
 
   const session = await getServerSession(authOptions);
   const user: User = session?.user;
   if (!session || !session.user) {
     return Response.json(
-      { success: false, message: 'Not authenticated' },
-      { status: 401 }
+      { success: false, message: "Not authenticated" },
+      { status: 401 },
     );
   }
 
@@ -25,7 +31,7 @@ export async function POST(request: Request) {
     const updatedUser = await UserModel.findByIdAndUpdate(
       userId,
       { isAcceptingMessages: acceptMessages },
-      { new: true }
+      { new: true },
     );
 
     if (!updatedUser) {
@@ -33,9 +39,9 @@ export async function POST(request: Request) {
       return Response.json(
         {
           success: false,
-          message: 'Unable to find user to update message acceptance status',
+          message: "Unable to find user to update message acceptance status",
         },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -43,24 +49,29 @@ export async function POST(request: Request) {
     return Response.json(
       {
         success: true,
-        message: 'Message acceptance status updated successfully',
+        message: "Message acceptance status updated successfully",
         updatedUser,
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
-    console.error('Error updating message acceptance status:', error);
+    console.error("Error updating message acceptance status:", error);
     return Response.json(
-      { success: false, message: 'Error updating message acceptance status' },
-      { status: 500 }
+      { success: false, message: "Error updating message acceptance status" },
+      { status: 500 },
     );
   }
 }
 
-
 export async function GET(request: Request) {
-  // Connect to the database
-  await dbConnect();
+  try {
+    await dbConnect();
+  } catch {
+    return Response.json(
+      { success: false, message: "Database connection failed" },
+      { status: 500 },
+    );
+  }
 
   // Get the user session
   const session = await getServerSession(authOptions);
@@ -69,8 +80,8 @@ export async function GET(request: Request) {
   // Check if the user is authenticated
   if (!session || !user) {
     return Response.json(
-      { success: false, message: 'Not authenticated' },
-      { status: 401 }
+      { success: false, message: "Not authenticated" },
+      { status: 401 },
     );
   }
 
@@ -81,8 +92,8 @@ export async function GET(request: Request) {
     if (!foundUser) {
       // User not found
       return Response.json(
-        { success: false, message: 'User not found' },
-        { status: 404 }
+        { success: false, message: "User not found" },
+        { status: 404 },
       );
     }
 
@@ -92,13 +103,13 @@ export async function GET(request: Request) {
         success: true,
         isAcceptingMessages: foundUser.isAcceptingMessages,
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
-    console.error('Error retrieving message acceptance status:', error);
+    console.error("Error retrieving message acceptance status:", error);
     return Response.json(
-      { success: false, message: 'Error retrieving message acceptance status' },
-      { status: 500 }
+      { success: false, message: "Error retrieving message acceptance status" },
+      { status: 500 },
     );
   }
 }
